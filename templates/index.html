@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NutriGuide AI — IBM Watsonx Nutrition Agent</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥗</text></svg>" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+<!-- ── Navbar ─────────────────────────────────────────────────────────────── -->
+<nav class="navbar navbar-expand-lg fixed-top glass-nav">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+      <span class="brand-icon">🥗</span>
+      <span class="brand-name">NutriGuide <span class="accent">AI</span></span>
+    </a>
+    <div class="d-flex align-items-center gap-3 ms-auto">
+      <span class="status-dot" id="statusDot" title="AI status"></span>
+      <button class="btn btn-sm btn-outline-secondary theme-toggle" id="themeToggle" title="Toggle dark mode">
+        <i class="bi bi-moon-fill" id="themeIcon"></i>
+      </button>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu">
+        <i class="bi bi-list fs-4"></i>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Mobile offcanvas menu ──────────────────────────────────────────────── -->
+<div class="offcanvas offcanvas-end" id="mobileMenu" tabindex="-1">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title">🥗 NutriGuide AI</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body">
+    <nav class="mobile-nav d-flex flex-column gap-2">
+      <a href="#chat-section"     class="mobile-nav-link" data-bs-dismiss="offcanvas"><i class="bi bi-chat-dots"></i> Chat</a>
+      <a href="#dashboard-section" class="mobile-nav-link" data-bs-dismiss="offcanvas"><i class="bi bi-bar-chart"></i> Dashboard</a>
+      <a href="#bmi-section"       class="mobile-nav-link" data-bs-dismiss="offcanvas"><i class="bi bi-activity"></i> BMI</a>
+      <a href="#meal-section"      class="mobile-nav-link" data-bs-dismiss="offcanvas"><i class="bi bi-journal-text"></i> Meal Plan</a>
+      <a href="#family-section"    class="mobile-nav-link" data-bs-dismiss="offcanvas"><i class="bi bi-people"></i> Family</a>
+      <a href="#analyze-section"   class="mobile-nav-link" data-bs-dismiss="offcanvas"><i class="bi bi-search"></i> Analyze</a>
+    </nav>
+  </div>
+</div>
+
+<!-- ── Hero Banner ────────────────────────────────────────────────────────── -->
+<section class="hero-section">
+  <div class="hero-bg-shapes">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+  </div>
+  <div class="container text-center hero-content">
+    <div class="hero-badge mb-3">✦ Powered by IBM Watsonx Granite</div>
+    <h1 class="hero-title">Your Personal <span class="accent">AI Nutrition</span> Coach</h1>
+    <p class="hero-sub">Personalised meal plans · Calorie analysis · Family diet recommendations · Indian food specialisation</p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap mt-4">
+      <a href="#chat-section" class="btn btn-primary btn-lg hero-btn">
+        <i class="bi bi-chat-dots-fill me-2"></i>Start Chatting
+      </a>
+      <a href="#dashboard-section" class="btn btn-outline-light btn-lg hero-btn">
+        <i class="bi bi-bar-chart-fill me-2"></i>View Dashboard
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Feature Pills ──────────────────────────────────────────────────────── -->
+<section class="features-strip">
+  <div class="container">
+    <div class="features-row">
+      <div class="feature-pill"><i class="bi bi-robot"></i> Granite AI</div>
+      <div class="feature-pill"><i class="bi bi-heart-pulse"></i> BMI Calculator</div>
+      <div class="feature-pill"><i class="bi bi-journal-check"></i> 7-Day Meal Plans</div>
+      <div class="feature-pill"><i class="bi bi-people-fill"></i> Family Profiles</div>
+      <div class="feature-pill"><i class="bi bi-search-heart"></i> Meal Analysis</div>
+      <div class="feature-pill"><i class="bi bi-moon-stars"></i> Dark Mode</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     CHAT SECTION
+═══════════════════════════════════════════════════════════════════════════ -->
+<section class="section-wrapper" id="chat-section">
+  <div class="container">
+    <div class="section-header">
+      <h2><i class="bi bi-chat-dots-fill accent"></i> AI Nutrition Chat</h2>
+      <p class="section-sub">Ask anything about nutrition, diet, recipes, or healthy living</p>
+    </div>
+
+    <div class="chat-container card-glass">
+      <!-- Suggestions -->
+      <div class="chat-suggestions" id="chatSuggestions">
+        <p class="suggestions-label">Try asking:</p>
+        <div class="suggestion-chips">
+          <button class="chip" onclick="sendSuggestion(this)">🥗 Create a 1800 kcal Indian meal plan</button>
+          <button class="chip" onclick="sendSuggestion(this)">🫀 Foods to lower blood pressure</button>
+          <button class="chip" onclick="sendSuggestion(this)">🏋️ High-protein vegetarian diet</button>
+          <button class="chip" onclick="sendSuggestion(this)">🌙 Best pre-sleep snack</button>
+          <button class="chip" onclick="sendSuggestion(this)">🤰 Nutrition tips during pregnancy</button>
+          <button class="chip" onclick="sendSuggestion(this)">🍚 Healthy Indian breakfast ideas</button>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div class="chat-messages" id="chatMessages">
+        <div class="message assistant-msg">
+          <div class="msg-avatar">🥗</div>
+          <div class="msg-bubble">
+            <p>Namaste! 🙏 I'm <strong>NutriGuide AI</strong>, your personal nutrition coach powered by IBM Watsonx Granite.</p>
+            <p>I can help you with <strong>personalised meal plans</strong>, <strong>calorie analysis</strong>, <strong>BMI tracking</strong>, <strong>family diet recommendations</strong>, and much more — with a special focus on <strong>Indian cuisine</strong>.</p>
+            <p>What would you like to explore today? 🌿</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Typing indicator -->
+      <div class="typing-indicator d-none" id="typingIndicator">
+        <div class="msg-avatar">🥗</div>
+        <div class="typing-dots"><span></span><span></span><span></span></div>
+      </div>
+
+      <!-- Input -->
+      <div class="chat-input-bar">
+        <textarea id="chatInput" class="chat-textarea" rows="1"
+          placeholder="Ask about nutrition, meals, diet plans…"
+          onkeydown="handleChatKey(event)"></textarea>
+        <button class="btn send-btn" id="sendBtn" onclick="sendMessage()">
+          <i class="bi bi-send-fill"></i>
+        </button>
+        <button class="btn clear-btn" onclick="clearChat()" title="Clear chat">
+          <i class="bi bi-trash3"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     DASHBOARD SECTION
+═══════════════════════════════════════════════════════════════════════════ -->
+<section class="section-wrapper section-alt" id="dashboard-section">
+  <div class="container">
+    <div class="section-header">
+      <h2><i class="bi bi-bar-chart-fill accent"></i> Nutrition Dashboard</h2>
+      <p class="section-sub">Enter your details to compute your daily calorie & macro targets</p>
+    </div>
+
+    <div class="row g-4">
+      <!-- Input form -->
+      <div class="col-lg-5">
+        <div class="card-glass p-4">
+          <h5 class="mb-3"><i class="bi bi-person-fill me-2 accent"></i>Your Profile</h5>
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label">Weight (kg)</label>
+              <input type="number" class="form-control" id="dashWeight" placeholder="70" min="20" max="300" />
+            </div>
+            <div class="col-6">
+              <label class="form-label">Height (cm)</label>
+              <input type="number" class="form-control" id="dashHeight" placeholder="170" min="100" max="250" />
+            </div>
+            <div class="col-6">
+              <label class="form-label">Age</label>
+              <input type="number" class="form-control" id="dashAge" placeholder="30" min="5" max="120" />
+            </div>
+            <div class="col-6">
+              <label class="form-label">Gender</label>
+              <select class="form-select" id="dashGender">
+                <option value="female">Female</option>
+                <option value="male">Male</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Activity Level</label>
+              <select class="form-select" id="dashActivity">
+                <option value="sedentary">Sedentary (desk job)</option>
+                <option value="light">Light (1–3 days/week)</option>
+                <option value="moderate" selected>Moderate (3–5 days/week)</option>
+                <option value="active">Active (6–7 days/week)</option>
+                <option value="very_active">Very Active (athlete)</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <button class="btn btn-primary w-100" onclick="computeDashboard()">
+                <i class="bi bi-calculator me-2"></i>Calculate Targets
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="col-lg-7">
+        <div id="dashResults" class="d-none">
+          <div class="row g-3 mb-3">
+            <div class="col-6 col-md-3">
+              <div class="stat-card">
+                <div class="stat-icon">🔥</div>
+                <div class="stat-value" id="statBMR">—</div>
+                <div class="stat-label">BMR (kcal)</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="stat-card">
+                <div class="stat-icon">⚡</div>
+                <div class="stat-value" id="statTDEE">—</div>
+                <div class="stat-label">TDEE (kcal)</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="stat-card">
+                <div class="stat-icon">📉</div>
+                <div class="stat-value" id="statLose">—</div>
+                <div class="stat-label">Lose Weight</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="stat-card">
+                <div class="stat-icon">📈</div>
+                <div class="stat-value" id="statGain">—</div>
+                <div class="stat-label">Gain Weight</div>
+              </div>
+            </div>
+          </div>
+          <!-- Macro bar -->
+          <div class="card-glass p-4">
+            <h6 class="mb-3">Daily Macro Targets</h6>
+            <div class="macro-bar-row mb-3">
+              <span class="macro-label">Protein</span>
+              <div class="macro-bar-track"><div class="macro-bar protein-bar" id="barProtein"></div></div>
+              <span class="macro-val" id="valProtein">—</span>
+            </div>
+            <div class="macro-bar-row mb-3">
+              <span class="macro-label">Carbs</span>
+              <div class="macro-bar-track"><div class="macro-bar carbs-bar" id="barCarbs"></div></div>
+              <span class="macro-val" id="valCarbs">—</span>
+            </div>
+            <div class="macro-bar-row">
+              <span class="macro-label">Fat</span>
+              <div class="macro-bar-track"><div class="macro-bar fat-bar" id="barFat"></div></div>
+              <span class="macro-val" id="valFat">—</span>
+            </div>
+          </div>
+        </div>
+        <div id="dashPlaceholder" class="card-glass p-4 text-center muted-placeholder">
+          <i class="bi bi-bar-chart fs-1 mb-2 d-block"></i>
+          Fill in your profile and click <strong>Calculate Targets</strong> to see your personalised nutrition dashboard.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     BMI CALCULATOR
+═══════════════════════════════════════════════════════════════════════════ -->
+<section class="section-wrapper" id="bmi-section">
+  <div class="container">
+    <div class="section-header">
+      <h2><i class="bi bi-activity accent"></i> BMI Calculator</h2>
+      <p class="section-sub">Check your Body Mass Index and healthy weight range</p>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+      <div class="col-lg-5">
+        <div class="card-glass p-4">
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label">Weight (kg)</label>
+              <input type="number" class="form-control" id="bmiWeight" placeholder="70" />
+            </div>
+            <div class="col-6">
+              <label class="form-label">Height (cm)</label>
+              <input type="number" class="form-control" id="bmiHeight" placeholder="170" />
+            </div>
+            <div class="col-12">
+              <button class="btn btn-primary w-100" onclick="computeBMI()">
+                <i class="bi bi-calculator me-2"></i>Calculate BMI
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="card-glass p-4 text-center" id="bmiResult">
+          <div class="bmi-gauge" id="bmiGauge">
+            <svg viewBox="0 0 200 110" class="bmi-svg">
+              <defs>
+                <linearGradient id="bmiGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%"   stop-color="#3b82f6"/>
+                  <stop offset="30%"  stop-color="#22c55e"/>
+                  <stop offset="60%"  stop-color="#f59e0b"/>
+                  <stop offset="100%" stop-color="#ef4444"/>
+                </linearGradient>
+              </defs>
+              <path d="M10,100 A90,90 0 0,1 190,100" fill="none" stroke="url(#bmiGrad)" stroke-width="14" stroke-linecap="round"/>
+              <line id="bmiNeedle" x1="100" y1="100" x2="100" y2="18" stroke="var(--text)" stroke-width="3" stroke-linecap="round" transform="rotate(0,100,100)"/>
+              <circle cx="100" cy="100" r="6" fill="var(--text)"/>
+              <text id="bmiValueText" x="100" y="88" text-anchor="middle" font-size="20" font-weight="bold" fill="var(--text)">—</text>
+            </svg>
+          </div>
+          <div id="bmiCategory" class="bmi-category-text mt-2">Enter weight &amp; height above</div>
+          <div id="bmiIdealRange" class="bmi-ideal-range mt-1"></div>
+          <!-- Scale legend -->
+          <div class="bmi-legend mt-3">
+            <span class="bmi-leg" style="color:#3b82f6">● Under</span>
+            <span class="bmi-leg" style="color:#22c55e">● Normal</span>
+            <span class="bmi-leg" style="color:#f59e0b">● Over</span>
+            <span class="bmi-leg" style="color:#ef4444">● Obese</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     MEAL PLAN GENERATOR
+═══════════════════════════════════════════════════════════════════════════ -->
+<section class="section-wrapper section-alt" id="meal-section">
+  <div class="container">
+    <div class="section-header">
+      <h2><i class="bi bi-journal-text accent"></i> 7-Day Meal Plan Generator</h2>
+      <p class="section-sub">AI-generated personalised meal plans using Granite model</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="card-glass p-4">
+          <h5 class="mb-3"><i class="bi bi-sliders me-2 accent"></i>Plan Settings</h5>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Your Name</label>
+              <input type="text" class="form-control" id="mealName" placeholder="Priya" />
+            </div>
+            <div class="col-6">
+              <label class="form-label">Age</label>
+              <input type="number" class="form-control" id="mealAge" placeholder="28" />
+            </div>
+            <div class="col-6">
+              <label class="form-label">Target (kcal)</label>
+              <input type="number" class="form-control" id="mealCal" placeholder="1800" />
+            </div>
+            <div class="col-12">
+              <label class="form-label">Goal</label>
+              <select class="form-select" id="mealGoal">
+                <option value="lose weight">Lose Weight</option>
+                <option value="maintain weight" selected>Maintain Weight</option>
+                <option value="gain muscle">Gain Muscle</option>
+                <option value="manage diabetes">Manage Diabetes</option>
+                <option value="heart health">Heart Health</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Diet Type</label>
+              <select class="form-select" id="mealDiet">
+                <option value="indian-regional" selected>Indian Regional</option>
+                <option value="vegetarian">Vegetarian</option>
+                <option value="vegan">Vegan</option>
+                <option value="non-vegetarian">Non-Vegetarian</option>
+                <option value="keto">Keto</option>
+                <option value="diabetic-friendly">Diabetic-Friendly</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Medical Conditions <span class="text-muted">(optional)</span></label>
+              <input type="text" class="form-control" id="mealMedical" placeholder="e.g. diabetes, hypertension" />
+            </div>
+            <div class="col-12">
+              <button class="btn btn-primary w-100" id="generatePlanBtn" onclick="generateMealPlan()">
+                <i class="bi bi-magic me-2"></i>Generate Plan
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-8">
+        <div class="card-glass p-4" id="mealPlanOutput" style="min-height:380px;">
+          <div class="muted-placeholder text-center pt-5" id="mealPlanPlaceholder">
+            <i class="bi bi-journal-text fs-1 d-block mb-2"></i>
+            Configure your preferences and click <strong>Generate Plan</strong>.<br/>
+            The Granite model will craft a personalised 7-day meal plan for you.
+          </div>
+          <div id="mealPlanContent" class="d-none"></div>
+          <div class="ai-loader d-none text-center pt-5" id="mealLoader">
+            <div class="spinner-ripple mx-auto mb-3"></div>
+            <p class="muted-text">Granite is crafting your meal plan…</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     MEAL ANALYSER
+═══════════════════════════════════════════════════════════════════════════ -->
+<section class="section-wrapper" id="analyze-section">
+  <div class="container">
+    <div class="section-header">
+      <h2><i class="bi bi-search-heart accent"></i> Meal Analyser</h2>
+      <p class="section-sub">Describe any meal to get an instant nutrition breakdown</p>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+      <div class="col-lg-8">
+        <div class="card-glass p-4">
+          <label class="form-label">Describe your meal</label>
+          <textarea class="form-control mb-3" id="analyzeInput" rows="3"
+            placeholder="e.g. 2 rotis with dal tadka, a bowl of curd, and an apple…"></textarea>
+
+          <!-- Quick Indian meals -->
+          <div class="mb-3">
+            <p class="form-label mb-2">Quick pick (Indian meals):</p>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn btn-sm btn-outline-secondary" onclick="pickMeal('2 rotis, dal tadka, sabzi, curd')">Lunch Thali</button>
+              <button class="btn btn-sm btn-outline-secondary" onclick="pickMeal('idli (4 pcs), sambar, coconut chutney')">South Indian Breakfast</button>
+              <button class="btn btn-sm btn-outline-secondary" onclick="pickMeal('poha with peanuts, chai')">North Indian Breakfast</button>
+              <button class="btn btn-sm btn-outline-secondary" onclick="pickMeal('chicken curry, 2 rotis, salad')">Non-Veg Lunch</button>
+              <button class="btn btn-sm btn-outline-secondary" onclick="pickMeal('rajma chawal, papad, pickle')">Rajma Chawal</button>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" id="analyzeBtn" onclick="analyzeMeal()">
+            <i class="bi bi-search me-2"></i>Analyse Meal
+          </button>
+        </div>
+
+        <div class="card-glass p-4 mt-4 d-none" id="analyzeResult">
+          <h6 class="mb-3"><i class="bi bi-clipboard-data me-2 accent"></i>Nutrition Analysis</h6>
+          <div id="analyzeContent"></div>
+        </div>
+        <div class="ai-loader d-none text-center p-4" id="analyzeLoader">
+          <div class="spinner-ripple mx-auto mb-3"></div>
+          <p class="muted-text">Analysing nutritional content…</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     FAMILY PROFILE
+═══════════════════════════════════════════════════════════════════════════ -->
+<section class="section-wrapper section-alt" id="family-section">
+  <div class="container">
+    <div class="section-header">
+      <h2><i class="bi bi-people-fill accent"></i> Family Nutrition Planner</h2>
+      <p class="section-sub">Add family members to get a shared nutrition plan that works for everyone</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="card-glass p-4">
+          <h5 class="mb-3"><i class="bi bi-person-plus me-2 accent"></i>Add Member</h5>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Name</label>
+              <input type="text" class="form-control" id="fName" placeholder="Rahul" />
+            </div>
+            <div class="col-6">
+              <label class="form-label">Age</label>
+              <input type="number" class="form-control" id="fAge" placeholder="35" />
+            </div>
+            <div class="col-6">
+              <label class="form-label">Gender</label>
+              <select class="form-select" id="fGender">
+                <option value="female">Female</option>
+                <option value="male">Male</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Goal</label>
+              <select class="form-select" id="fGoal">
+                <option value="healthy eating">Healthy Eating</option>
+                <option value="lose weight">Lose Weight</option>
+                <option value="gain weight">Gain Weight</option>
+                <option value="manage diabetes">Manage Diabetes</option>
+                <option value="child nutrition">Child Nutrition</option>
+                <option value="senior nutrition">Senior Nutrition</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Restrictions <span class="text-muted">(optional)</span></label>
+              <input type="text" class="form-control" id="fRestrictions" placeholder="e.g. lactose intolerant" />
+            </div>
+            <div class="col-12">
+              <button class="btn btn-outline-primary w-100" onclick="addFamilyMember()">
+                <i class="bi bi-plus-circle me-2"></i>Add Member
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-8">
+        <!-- Member cards -->
+        <div id="familyMembersList" class="row g-3 mb-3">
+          <div class="col-12 text-center muted-placeholder p-4" id="noMembersMsg">
+            <i class="bi bi-people fs-1 d-block mb-2"></i>
+            No family members added yet. Add at least one member to get started.
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="familyPlanBtn" onclick="generateFamilyPlan()" disabled>
+          <i class="bi bi-magic me-2"></i>Generate Family Plan
+        </button>
+
+        <!-- Family plan output -->
+        <div class="card-glass p-4 mt-4 d-none" id="familyPlanResult">
+          <h6 class="mb-3"><i class="bi bi-house-heart me-2 accent"></i>Family Nutrition Plan</h6>
+          <div id="familyPlanContent"></div>
+        </div>
+        <div class="ai-loader d-none text-center p-4" id="familyLoader">
+          <div class="spinner-ripple mx-auto mb-3"></div>
+          <p class="muted-text">Creating your family nutrition plan…</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ─────────────────────────────────────────────────────────────── -->
+<footer class="site-footer">
+  <div class="container text-center">
+    <p class="mb-1">🥗 <strong>NutriGuide AI</strong> · Powered by <strong>IBM Watsonx Granite</strong></p>
+    <p class="footer-disclaimer">
+      This tool provides general nutritional guidance only and does not replace advice from a registered dietitian or medical professional.
+    </p>
+    <p class="footer-copy">© 2025 NutriGuide AI. Built with Flask + IBM Watsonx.ai.</p>
+  </div>
+</footer>
+
+<!-- ── Toast notification ─────────────────────────────────────────────────── -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+  <div id="appToast" class="toast align-items-center border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body" id="toastMsg">Notification</div>
+      <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
