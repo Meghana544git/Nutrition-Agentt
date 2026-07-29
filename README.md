@@ -1,8 +1,7 @@
-# ══════════════════════════════════════════════════════════════════════════════
 #  NutriGuide AI — Deployment & Setup Guide
 #  AI-Powered Nutrition Agent · Flask + IBM Watsonx Granite
-# ══════════════════════════════════════════════════════════════════════════════
 
+👉 **Live Demo:** [https://nutrition.agent/](https://nutrition-agentt.onrender.com)
 # 🥗 NutriGuide AI — Deployment Guide
 
 ## Project Structure
